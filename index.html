@@ -1,0 +1,1571 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mr338 — Dual Bassline &amp; Rhythm Synthesizer</title>
+  <style>
+    :root {
+      --rack-bg: #121316;
+      --ear-metal: #23262b;
+      --silver-top: #d4d7dc;
+      --silver-mid: #b8bcc4;
+      --silver-bot: #9ea3ad;
+      --silver-border: #e8ebf0;
+      --anthracite-top: #26282c;
+      --anthracite-mid: #1d1f23;
+      --anthracite-bot: #15171a;
+      --tr808-orange: #e8531e;
+      --tr808-yellow: #ebaa1e;
+      --tr808-cream: #ded9c8;
+      --led-red-off: #3a0808;
+      --led-red-on: #ff1e1e;
+      --led-green-off: #093312;
+      --led-green-on: #2bff55;
+      --led-amber-on: #ffaa00;
+      --lcd-bg: #111c14;
+      --lcd-fg: #3dff6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 6px 28px;
+      background:
+        radial-gradient(circle at 50% 0%, #2b2f3a 0%, #0d0e11 75%),
+        repeating-linear-gradient(45deg, #111 0px, #111 2px, #151619 2px, #151619 4px);
+      color: #e0e0e0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 19-INCH RACK CHASSIS */
+    .rack-cabinet {
+      width: 1260px;
+      max-width: 100%;
+      background: #090a0c;
+      border: 3px solid #2b2e35;
+      border-radius: 6px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        inset 0 0 12px rgba(0, 0, 0, 0.9);
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* RACK EARS & SCREWS */
+    .rack-ear {
+      background: linear-gradient(90deg, #1c1e22 0%, #2d3138 45%, #181a1d 100%);
+      border-right: 2px solid #0b0c0e;
+      border-left: 2px solid #0b0c0e;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.8);
+    }
+
+    .rack-screw {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7c828d 0%, #3d4148 55%, #1c1e22 100%);
+      border: 1px solid #111;
+      box-shadow:
+        0 2px 3px rgba(0,0,0,0.8),
+        inset 0 1px 1px rgba(255,255,255,0.35);
+      position: relative;
+    }
+    .rack-screw::before,
+    .rack-screw::after {
+      content: "";
+      position: absolute;
+      background: #17181b;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(25deg);
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.9);
+    }
+    .rack-screw::before {
+      width: 11px;
+      height: 2px;
+    }
+    .rack-screw::after {
+      width: 2px;
+      height: 11px;
+    }
+
+    .rack-core {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #060708;
+      min-width: 0;
+    }
+
+    /* MODULE PANELS */
+    .rack-unit {
+      position: relative;
+      border-top: 2px solid rgba(255,255,255,0.22);
+      border-bottom: 3px solid #090a0c;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    /* =====================================================================
+       HEADER / MASTER RACK UNIT (SYMMETRICAL 2-ROW HARDWARE LAYOUT)
+       ===================================================================== */
+    .unit-master {
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 2px),
+        linear-gradient(180deg, #2b2f37 0%, #1e2127 50%, #15171c 100%);
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 3px solid #0a0a0c;
+    }
+
+    /* TOP ROW: BRANDING (LEFT) | PRESETS & WAV EXPORT (CENTER) | MASTER & SCOPE (RIGHT) */
+    .master-top-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 2px groove rgba(255,255,255,0.12);
+    }
+
+    /* BOTTOM ROW: 3 EQUAL-HEIGHT RECESSED RACK BAYS (TRANSPORT | DISTORTION | STEREO DELAY) */
+    .master-bottom-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.9fr 1.35fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .rack-bay {
+      background: #121418;
+      padding: 8px 14px;
+      border-radius: 4px;
+      border: 1px solid #353942;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bay-header-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      min-width: 68px;
+    }
+
+    .bay-title {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      font-weight: 900;
+      color: #ff944d;
+      text-transform: uppercase;
+    }
+
+    .bay-sub {
+      font-size: 8px;
+      color: #7f8796;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 14px;
+      border-right: 2px groove rgba(255,255,255,0.12);
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .power-led-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .led {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--led-red-off);
+      border: 1px solid #111;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+      transition: background 0.06s, box-shadow 0.06s;
+      flex-shrink: 0;
+    }
+    .led.on {
+      background: radial-gradient(circle at 35% 35%, #ffaaaa 0%, var(--led-red-on) 50%, #990000 100%);
+      box-shadow: 0 0 8px #ff1e1e, 0 0 14px rgba(255, 30, 30, 0.6);
+    }
+    .led.green.on {
+      background: radial-gradient(circle at 35% 35%, #ccffdd 0%, var(--led-green-on) 50%, #007722 100%);
+      box-shadow: 0 0 8px #2bff55, 0 0 14px rgba(43, 255, 85, 0.6);
+    }
+
+    .logo-title {
+      font-family: "Impact", "Arial Black", sans-serif;
+      font-size: 34px;
+      letter-spacing: 2px;
+      font-style: italic;
+      line-height: 1;
+      background: linear-gradient(180deg, #ffffff 0%, #ffd269 48%, #ff5100 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.9));
+      padding-right: 4px;
+    }
+
+    .logo-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      background: #e8531e;
+      color: #111;
+      border-radius: 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .discord-badge {
+      display: none;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      background: #5865F2;
+      color: #fff;
+      border-radius: 2px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      box-shadow: 0 1px 4px rgba(88, 101, 242, 0.6);
+    }
+    .discord-badge.connected {
+      display: inline-block;
+    }
+
+    .lcd-bpm-input {
+      width: 68px;
+      background: #0a140d;
+      color: var(--lcd-fg);
+      border: 1px solid var(--lcd-fg);
+      border-radius: 2px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
+      padding: 0 2px;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #9aa3b2;
+      font-weight: 700;
+    }
+
+    .author-credit {
+      font-size: 9px;
+      font-weight: 700;
+      color: #ff9b42;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .author-link {
+      color: #ffae52;
+      text-decoration: none;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+    }
+    .author-link:hover {
+      text-decoration: underline;
+      color: #ffd269;
+    }
+
+    .btn-play {
+      background: linear-gradient(180deg, #444952 0%, #272a30 100%);
+      color: #fff;
+      border: 2px solid #101215;
+      border-radius: 4px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow:
+        0 3px 5px rgba(0,0,0,0.7),
+        inset 0 1px 1px rgba(255,255,255,0.2);
+      transition: transform 0.05s;
+    }
+    .btn-play:active {
+      transform: translateY(1px);
+    }
+    .btn-play.playing {
+      background: linear-gradient(180deg, #2d5a36 0%, #19381f 100%);
+      border-color: #2bff55;
+      box-shadow: 0 0 10px rgba(43, 255, 85, 0.3), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      border: 2px inset #2b332d;
+      border-radius: 3px;
+      padding: 4px 10px;
+      min-width: 108px;
+      text-align: right;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.9);
+      font-family: "Courier New", Courier, monospace;
+      cursor: pointer;
+    }
+    .lcd-label {
+      font-size: 9px;
+      color: #4f8c5d;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: bold;
+    }
+    .lcd-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--lcd-fg);
+      text-shadow: 0 0 6px rgba(61, 255, 107, 0.6);
+      letter-spacing: 1px;
+    }
+
+    /* TOP CENTER BAR: PRESETS, 16-SLOT USER MEMORY & WAV LOOP EXPORT */
+    .session-bar {
+      background: #121418;
+      border: 1px solid #353942;
+      border-radius: 4px;
+      padding: 6px 12px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .session-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .session-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .session-divider {
+      width: 1px;
+      height: 32px;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .pattern-name-input {
+      background: #0d140f;
+      color: #3dff6b;
+      border: 1px solid #3a5240;
+      border-radius: 3px;
+      padding: 4px 7px;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      font-weight: bold;
+      width: 128px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .pattern-name-input:focus {
+      outline: 1px solid #3dff6b;
+      box-shadow: 0 0 6px rgba(61, 255, 107, 0.35);
+    }
+
+    .btn-slot-action {
+      background: linear-gradient(180deg, #383e48 0%, #22262d 100%);
+      color: #e4e8f0;
+      border: 1px solid #101215;
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .btn-slot-action.save {
+      background: linear-gradient(180deg, #276936 0%, #164220 100%);
+      border-color: #2bff55;
+      color: #ccffdd;
+    }
+    .btn-slot-action.del {
+      background: linear-gradient(180deg, #5e2222 0%, #381111 100%);
+      color: #ffaaaa;
+    }
+    .btn-slot-action:active {
+      transform: translateY(1px);
+    }
+
+    .routing-assign {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-toggle {
+      font-size: 9px;
+      font-weight: 800;
+      background: #23262c;
+      color: #888;
+      border: 1px solid #0d0e11;
+      padding: 2.5px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 58px;
+    }
+    .mini-toggle.active {
+      background: #3a2010;
+      color: #ff9b42;
+      border-color: #ff7700;
+      box-shadow: 0 0 4px rgba(255, 119, 0, 0.4);
+    }
+    .mini-toggle .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #444;
+    }
+    .mini-toggle.active .dot {
+      background: #ff5500;
+      box-shadow: 0 0 5px #ff5500;
+    }
+
+    .preset-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #9aa3b2;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .preset-select {
+      background: #14171c;
+      color: #3dff6b;
+      border: 1px solid #444b57;
+      border-radius: 3px;
+      padding: 5px 8px;
+      font-family: "Courier New", monospace;
+      font-size: 11.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-export-wav {
+      background: linear-gradient(180deg, #e8531e 0%, #a83208 100%);
+      color: #fff;
+      border: 1px solid #ff8552;
+      border-radius: 3px;
+      padding: 5px 11px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+      white-space: nowrap;
+      transition: filter 0.1s, transform 0.05s;
+    }
+    .btn-export-wav:hover {
+      filter: brightness(1.1);
+    }
+    .btn-export-wav:active {
+      transform: translateY(1px);
+    }
+    .btn-export-wav:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .master-out-bay {
+      background: #121418;
+      border: 1px solid #353942;
+      border-radius: 4px;
+      padding: 5px 12px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #scopeCanvas {
+      background: #0b110d;
+      border: 2px inset #2b332d;
+      border-radius: 3px;
+      width: 120px;
+      height: 44px;
+    }
+
+    /* =====================================================================
+       TB-303 BASSLINE UNITS (BRUSHED SILVER 90s HARDWARE)
+       ===================================================================== */
+    .unit-303 {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 5px),
+        linear-gradient(180deg, var(--silver-top) 0%, var(--silver-mid) 48%, var(--silver-bot) 100%);
+      color: #1a1c20;
+      border-top: 2px solid var(--silver-border);
+      border-bottom: 3px solid #40444b;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .tb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #595e68;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tb-brand {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tb-model {
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 18px;
+      letter-spacing: 1px;
+      color: #181a1d;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    }
+    .tb-tag {
+      background: #181a1d;
+      color: #e6e8ec;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 2px;
+      letter-spacing: 1.2px;
+    }
+    .tb-sub {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: #363a42;
+      text-transform: uppercase;
+    }
+
+    /* SYNTH VOICE CONTROLS + SEQUENCER LAYOUT */
+    .tb-body {
+      display: grid;
+      grid-template-columns: 336px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .tb-synth-panel {
+      background: linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.14) 100%);
+      border: 1px solid #7c828f;
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .tb-knobs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tb-utility-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(0,0,0,0.18);
+      margin-top: 6px;
+    }
+
+    /* WAVEFORM SWITCH */
+    .wave-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .wave-btn {
+      background: #272a30;
+      color: #9ea4b0;
+      border: 1px solid #111;
+      padding: 4px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.15);
+    }
+    .wave-btn.active {
+      background: #141619;
+      color: #ffaa00;
+      border-color: #111;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.9), 0 0 4px rgba(255, 170, 0, 0.4);
+    }
+
+    .hw-btn {
+      background: linear-gradient(180deg, #3c4049 0%, #23262c 100%);
+      color: #f0f2f5;
+      border: 1px solid #111;
+      border-radius: 3px;
+      padding: 5px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .hw-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 1px rgba(0,0,0,0.35);
+    }
+    .hw-btn.accent-btn {
+      background: linear-gradient(180deg, #d84b1c 0%, #9e2d0b 100%);
+    }
+
+    /* ROTARY KNOB COMPONENT (WITH TOUCH-ACTION: NONE FOR MOBILE) */
+    .knob-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+      touch-action: none;
+    }
+
+    .knob-label {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .knob-outer {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: conic-gradient(from 220deg, #2b2e35 0deg, #17191d 180deg, #2b2e35 360deg);
+      border: 2px solid #0e1013;
+      box-shadow:
+        0 3px 5px rgba(0,0,0,0.55),
+        inset 0 1px 2px rgba(255,255,255,0.25);
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .knob-outer.small {
+      width: 32px;
+      height: 32px;
+    }
+
+    .knob-cap {
+      width: 74%;
+      height: 74%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #4d525d 0%, #24272d 70%, #17191c 100%);
+      position: relative;
+      pointer-events: none;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .knob-indicator {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 2px;
+      height: 42%;
+      margin-left: -1px;
+      background: #ffffff;
+      border-radius: 1px;
+      transform-origin: 50% 100%;
+      box-shadow: 0 0 2px rgba(255,255,255,0.8);
+    }
+
+    .unit-808 .knob-indicator {
+      background: #ff6622;
+      box-shadow: 0 0 3px rgba(255, 102, 34, 0.7);
+    }
+
+    .knob-val-tip {
+      font-size: 9px;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      opacity: 0.8;
+    }
+
+    /* 303 16-STEP SEQUENCER GRID */
+    .tb-seq-panel {
+      background: #1f2228;
+      border: 2px inset #6a707c;
+      border-radius: 4px;
+      padding: 8px 8px;
+      color: #d8dde6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .seq-grid-303 {
+      display: grid;
+      grid-template-columns: 48px repeat(16, minmax(0, 1fr));
+      gap: 3px;
+      align-items: center;
+      min-width: 580px;
+    }
+
+    .seq-row-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #9aa2b1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .step-col-header {
+      text-align: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: #7c8494;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .step-col-header.beat-marker {
+      color: #ffaa44;
+    }
+
+    .note-select {
+      width: 100%;
+      min-width: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background: #101216;
+      color: #46f072;
+      border: 1px solid #393f4a;
+      border-radius: 2px;
+      font-family: "Courier New", monospace;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 3px 0;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+    }
+    .note-select:focus {
+      outline: 1px solid #3dff6b;
+    }
+
+    .step-btn-303 {
+      width: 100%;
+      min-width: 0;
+      height: 21px;
+      background: linear-gradient(180deg, #363b45 0%, #252930 100%);
+      border: 1px solid #0d0f12;
+      border-radius: 2px;
+      color: #8b929e;
+      font-size: 8.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    .step-btn-303.gate-on {
+      background: linear-gradient(180deg, #1e572d 0%, #12381c 100%);
+      color: #6bff8e;
+      border-color: #2bff55;
+      box-shadow: 0 0 6px rgba(43, 255, 85, 0.45);
+    }
+
+    .step-btn-303.acc-on {
+      background: linear-gradient(180deg, #7a2016 0%, #4d110a 100%);
+      color: #ff8c7a;
+      border-color: #ff3b22;
+      box-shadow: 0 0 6px rgba(255, 59, 34, 0.5);
+    }
+
+    .step-btn-303.slide-on {
+      background: linear-gradient(180deg, #705311 0%, #453208 100%);
+      color: #ffda66;
+      border-color: #ffbb11;
+      box-shadow: 0 0 6px rgba(255, 187, 17, 0.45);
+    }
+
+    .step-btn-303.oct-up {
+      background: #223c59;
+      color: #6bc2ff;
+      border-color: #3da5ff;
+    }
+    .step-btn-303.oct-down {
+      background: #3d2259;
+      color: #d28cff;
+      border-color: #9e47ff;
+    }
+
+    /* =====================================================================
+       TR-808 RHYTHM COMPOSER SECTION (DARK ANTHRACITE + ORANGE/YELLOW)
+       ===================================================================== */
+    .unit-808 {
+      background: linear-gradient(180deg, var(--anthracite-top) 0%, var(--anthracite-mid) 55%, var(--anthracite-bot) 100%);
+      color: #ece8dc;
+      border-top: 3px solid var(--tr808-orange);
+    }
+
+    .tr-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--tr808-yellow);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tr-title-wrap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tr-model {
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 18px;
+      color: var(--tr808-orange);
+      letter-spacing: 1px;
+    }
+
+    .tr-sub {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: var(--tr808-yellow);
+      text-transform: uppercase;
+    }
+
+    .drum-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drum-row {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      padding: 4px 10px;
+    }
+
+    .drum-voice-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      padding-right: 8px;
+    }
+
+    .drum-name-box {
+      display: flex;
+      flex-direction: column;
+      min-width: 66px;
+    }
+    .drum-short {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--tr808-cream);
+      letter-spacing: 1px;
+    }
+    .drum-long {
+      font-size: 8.5px;
+      color: #9e9a8e;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .mute-btn {
+      background: #25282e;
+      color: #777;
+      border: 1px solid #111;
+      border-radius: 2px;
+      padding: 3px 6px;
+      font-size: 9px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .mute-btn.muted {
+      background: #7a1616;
+      color: #fff;
+      border-color: #ff3333;
+      box-shadow: 0 0 6px rgba(255, 40, 40, 0.6);
+    }
+
+    .drum-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    /* Classic TR-808 4-color step buttons */
+    .step-btn-808 {
+      height: 30px;
+      min-width: 0;
+      border: 1px solid #090a0c;
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0 3px;
+      box-shadow:
+        0 2px 3px rgba(0,0,0,0.75),
+        inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.04s;
+    }
+    .step-btn-808:active {
+      transform: translateY(1px);
+    }
+
+    .step-btn-808 .step-num-mini {
+      font-size: 7.5px;
+      font-weight: 900;
+      color: rgba(0, 0, 0, 0.55);
+      line-height: 1;
+    }
+
+    .step-btn-808.grp-1 {
+      background: linear-gradient(180deg, #d13b24 0%, #a32613 100%);
+    }
+    .step-btn-808.grp-2 {
+      background: linear-gradient(180deg, #e37c22 0%, #b55a0e 100%);
+    }
+    .step-btn-808.grp-3 {
+      background: linear-gradient(180deg, #e3b922 0%, #b58f0e 100%);
+    }
+    .step-btn-808.grp-4 {
+      background: linear-gradient(180deg, #dcd7c6 0%, #aba593 100%);
+    }
+
+    .step-btn-808 .step-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2b0606;
+      border: 1px solid rgba(0,0,0,0.8);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+    }
+
+    .step-btn-808.active .step-led {
+      background: radial-gradient(circle at 35% 35%, #ffcccc 0%, #ff1a1a 55%, #880000 100%);
+      box-shadow: 0 0 8px #ff1e1e, 0 0 14px #ff1e1e;
+    }
+
+    /* Running Step Chaser Row for 808 */
+    .chaser-row-808 {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      gap: 10px;
+      padding: 4px 10px 0;
+      align-items: center;
+    }
+    .chaser-grid-808 {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 4px;
+      justify-items: center;
+    }
+    .chaser-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 9px;
+      font-weight: 900;
+      color: #888;
+    }
+
+    /* Footer hint */
+    .rack-footer {
+      background: #0e1014;
+      color: #6f7785;
+      font-size: 10.5px;
+      padding: 7px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #22262e;
+    }
+
+    /* =====================================================================
+       RESPONSIVE & MOBILE-FIRST OPTIMIZATIONS (TABLETS & SMARTPHONES)
+       ===================================================================== */
+    @media (max-width: 1180px) {
+      .tb-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .master-top-row {
+        grid-template-columns: 1fr auto;
+      }
+      .session-bar {
+        grid-column: 1 / -1;
+        order: 3;
+        justify-content: space-between;
+      }
+      .master-bottom-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .master-bottom-row > .rack-bay:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 4px 2px 20px;
+      }
+      /* Hide decorative side rack ears on mobile/tablet to maximize touch space */
+      .rack-cabinet {
+        grid-template-columns: 1fr;
+        border-width: 2px;
+      }
+      .rack-ear {
+        display: none;
+      }
+      .rack-unit {
+        padding: 10px 8px;
+      }
+      .drum-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 8px;
+      }
+      .drum-voice-strip {
+        border-right: none;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding-right: 0;
+        padding-bottom: 6px;
+      }
+      /* 2x8 Thumb-Friendly Drum Matrix on Mobile */
+      .drum-steps-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .step-btn-808 {
+        height: 36px;
+      }
+      .chaser-row-808 {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .chaser-grid-808 {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        row-gap: 6px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .master-top-row {
+        grid-template-columns: 1fr;
+      }
+      .brand-box {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 6px;
+      }
+      .master-out-bay {
+        justify-content: space-between;
+      }
+      .session-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .session-divider {
+        display: none;
+      }
+      .session-item {
+        justify-content: space-between;
+      }
+      .master-bottom-row {
+        grid-template-columns: 1fr;
+      }
+      .logo-title {
+        font-size: 28px;
+      }
+      .tb-sub, .tr-sub {
+        display: none;
+      }
+      .knob-outer {
+        width: 42px;
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="rack-cabinet">
+    <!-- LEFT RACK EAR -->
+    <div class="rack-ear">
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+    </div>
+
+    <!-- MAIN RACK CORE -->
+    <div class="rack-core">
+
+      <!-- =================================================================
+           1. MASTER RACK HEADER, CLOCK (10-300 BPM), FX & WAV LOOP EXPORT
+           ================================================================= -->
+      <section class="rack-unit unit-master">
+
+        <!-- TOP ROW: LOGO & AUTHOR (LEFT) | PRESETS, 16-SLOT USER MEMORY & WAV EXPORT (CENTER) | MASTER & SCOPE (RIGHT) -->
+        <div class="master-top-row">
+          <div class="brand-box">
+            <div class="brand-top">
+              <div class="power-led-wrap" id="powerSwitch" title="Power / Audio Engine Status">
+                <div class="led on" id="powerLed"></div>
+                <span style="font-size:8px;font-weight:800;color:#888;">PWR</span>
+              </div>
+              <div class="logo-title">Mr338</div>
+              <span class="logo-badge">RB-EDITION</span>
+              <span class="discord-badge" id="discordAppBadge" title="Discord Embedded App / Activity aktiv">DISCORD</span>
+            </div>
+            <div class="brand-sub">Dual Bassline &amp; Rhythm Synthesizer</div>
+            <div class="author-credit">
+              <span>AUTHOR:</span>
+              <a href="mailto:mr.robotic@googlemail.com" class="author-link">mr.robotic@googlemail.com</a>
+            </div>
+          </div>
+
+          <div class="session-bar">
+            <div class="session-item">
+              <span class="preset-label">FACTORY DEMO</span>
+              <div class="session-controls-row">
+                <select class="preset-select" id="presetSelect" title="Vorprogrammiertes Factory Acid Preset">
+                  <option value="0">F01: Acid Phuture '87</option>
+                </select>
+                <button class="btn-slot-action" id="loadFactoryBtn" title="Factory Demo F01 laden">LOAD</button>
+              </div>
+            </div>
+
+            <div class="session-divider"></div>
+
+            <div class="session-item">
+              <span class="preset-label">USER MEMORY BANK (16 SLOTS)</span>
+              <div class="session-controls-row">
+                <select class="preset-select" id="userSlotSelect" title="Wähle einen der 16 User-Speicherplätze (U01–U16)"></select>
+                <input type="text" class="pattern-name-input" id="userPatternName" placeholder="Pattern Name..." maxlength="22" title="Name für das eigene Pattern" />
+                <button class="btn-slot-action save" id="saveUserSlotBtn" title="Aktuelles Pattern (inkl. 303-A/B, 808, BPM &amp; FX) im gewählten Slot speichern">SAVE</button>
+                <button class="btn-slot-action" id="loadUserSlotBtn" title="Gespeichertes Pattern aus diesem Slot laden">LOAD</button>
+                <button class="btn-slot-action del" id="delUserSlotBtn" title="Gewählten User-Slot löschen">DEL</button>
+              </div>
+            </div>
+
+            <div class="session-divider"></div>
+
+            <div class="session-item">
+              <span class="preset-label">LOOP WAV EXPORT</span>
+              <div class="session-controls-row">
+                <select class="preset-select" id="exportBarsSelect" title="Anzahl der Takte (Bars) für den Loop-Export">
+                  <option value="1">1 BAR</option>
+                  <option value="2" selected>2 BARS</option>
+                  <option value="4">4 BARS</option>
+                </select>
+                <button class="btn-export-wav" id="exportWavBtn" title="Aktuellen Loop als 16-Bit Stereo WAV-Datei exportieren">
+                  ⬇ WAV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="master-out-bay">
+            <div class="knob-container" data-param="masterVol" data-min="0" data-max="100" data-val="82" data-step="1">
+              <div class="knob-label">MASTER</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+            <canvas id="scopeCanvas" width="120" height="44" title="Echtzeit Master-Oszilloskop"></canvas>
+          </div>
+        </div>
+
+        <!-- BOTTOM ROW: 3 SYMMETRICAL HARDWARE RACK BAYS (TRANSPORT/CLOCK | DISTORTION | STEREO DELAY) -->
+        <div class="master-bottom-row">
+          <!-- BAY 1: TRANSPORT & MASTER CLOCK (10 - 300 BPM) -->
+          <div class="rack-bay">
+            <div class="bay-header-col">
+              <span class="bay-title">CLOCK</span>
+              <span class="bay-sub">10–300 BPM</span>
+            </div>
+
+            <button class="btn-play" id="playStopBtn" title="Leertaste / Space zum Starten &amp; Stoppen">
+              <div class="led green" id="playLed"></div>
+              <span id="playBtnText">START</span>
+            </button>
+
+            <div class="lcd-screen" id="lcdTempoBox" title="Klicken, um BPM direkt einzugeben (10 - 300 BPM)">
+              <div class="lcd-label">
+                <span>TEMPO</span>
+                <span id="stepReadout">STP 01</span>
+              </div>
+              <div class="lcd-value" id="bpmLcd">128.0</div>
+            </div>
+
+            <div class="knob-container" data-param="bpm" data-min="10" data-max="300" data-val="128" data-step="0.5" title="Tempo: 10.0 bis 300.0 BPM">
+              <div class="knob-label">BPM</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+
+            <div class="knob-container" data-param="swing" data-min="0" data-max="75" data-val="18" data-step="1">
+              <div class="knob-label">SHUFFLE</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+          </div>
+
+          <!-- BAY 2: OVERDRIVE / DISTORTION -->
+          <div class="rack-bay">
+            <div class="bay-header-col">
+              <span class="bay-title">DIST</span>
+              <span class="bay-sub">OVERDRIVE</span>
+            </div>
+
+            <div class="routing-assign">
+              <button class="mini-toggle" data-fx="dist" data-target="303A">303-A <span class="dot"></span></button>
+              <button class="mini-toggle" data-fx="dist" data-target="303B">303-B <span class="dot"></span></button>
+              <button class="mini-toggle" data-fx="dist" data-target="808">DRUMS <span class="dot"></span></button>
+            </div>
+
+            <div class="knob-container" data-param="distDrive" data-min="0" data-max="100" data-val="48" data-step="1">
+              <div class="knob-label">DRIVE</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+          </div>
+
+          <!-- BAY 3: STEREO DELAY -->
+          <div class="rack-bay">
+            <div class="bay-header-col">
+              <span class="bay-title">DELAY</span>
+              <span class="bay-sub">SYNC STEREO</span>
+            </div>
+
+            <div class="routing-assign">
+              <button class="mini-toggle active" data-fx="delay" data-target="303A">303-A <span class="dot"></span></button>
+              <button class="mini-toggle active" data-fx="delay" data-target="303B">303-B <span class="dot"></span></button>
+              <button class="mini-toggle" data-fx="delay" data-target="808">DRUMS <span class="dot"></span></button>
+            </div>
+
+            <div class="knob-container" data-param="delayTime" data-min="1" data-max="6" data-val="3" data-step="1" title="Delay Sync in 16tel Steps (3 = Dotted 8th)">
+              <div class="knob-label">STEPS</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+
+            <div class="knob-container" data-param="delayFb" data-min="0" data-max="88" data-val="46" data-step="1">
+              <div class="knob-label">FEEDBK</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+
+            <div class="knob-container" data-param="delayMix" data-min="0" data-max="100" data-val="32" data-step="1">
+              <div class="knob-label">MIX</div>
+              <div class="knob-outer small"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           2. TB-303 BASSLINE UNIT A
+           ================================================================= -->
+      <section class="rack-unit unit-303" id="unit303A">
+        <div class="tb-header">
+          <div class="tb-brand">
+            <span class="tb-model">TB-303</span>
+            <span class="tb-tag">UNIT A</span>
+            <span class="tb-sub">Computer Controlled Bass Line</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="hw-btn accent-btn" data-action="random303" data-unit="A">RANDOMIZE PATTERN</button>
+            <button class="hw-btn" data-action="clear303" data-unit="A">CLEAR</button>
+          </div>
+        </div>
+
+        <div class="tb-body">
+          <!-- SYNTHESIS KNOBS -->
+          <div class="tb-synth-panel">
+            <div class="tb-knobs-row">
+              <div class="knob-container" data-unit="A" data-param="tune" data-min="-12" data-max="12" data-val="0" data-step="0.1">
+                <div class="knob-label">TUNING</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">0.0</div>
+              </div>
+              <div class="knob-container" data-unit="A" data-param="cutoff" data-min="60" data-max="4500" data-val="520" data-step="10">
+                <div class="knob-label">CUTOFF</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">520Hz</div>
+              </div>
+              <div class="knob-container" data-unit="A" data-param="resonance" data-min="0.5" data-max="18" data-val="11.5" data-step="0.1">
+                <div class="knob-label">RESONANCE</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">11.5</div>
+              </div>
+              <div class="knob-container" data-unit="A" data-param="envMod" data-min="0" data-max="5000" data-val="2600" data-step="20">
+                <div class="knob-label">ENV MOD</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">2600</div>
+              </div>
+              <div class="knob-container" data-unit="A" data-param="decay" data-min="0.06" data-max="1.2" data-val="0.28" data-step="0.01">
+                <div class="knob-label">DECAY</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">280ms</div>
+              </div>
+              <div class="knob-container" data-unit="A" data-param="accent" data-min="0" data-max="100" data-val="78" data-step="1">
+                <div class="knob-label">ACCENT</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">78%</div>
+              </div>
+              <div class="knob-container" data-unit="A" data-param="volume" data-min="0" data-max="100" data-val="50" data-step="1">
+                <div class="knob-label">VOLUME</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">50%</div>
+              </div>
+            </div>
+
+            <div class="tb-utility-row">
+              <div class="wave-switch-wrap">
+                <span>WAVEFORM:</span>
+                <button class="wave-btn active" data-unit="A" data-wave="sawtooth">╱│ SAW</button>
+                <button class="wave-btn" data-unit="A" data-wave="square">⊓⊔ SQR</button>
+              </div>
+              <button class="mute-btn" id="mute303A">MUTE 303-A</button>
+            </div>
+          </div>
+
+          <!-- 16-STEP SEQUENCER -->
+          <div class="tb-seq-panel">
+            <div class="seq-grid-303" id="seqGrid303A"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. TB-303 BASSLINE UNIT B
+           ================================================================= -->
+      <section class="rack-unit unit-303" id="unit303B">
+        <div class="tb-header">
+          <div class="tb-brand">
+            <span class="tb-model">TB-303</span>
+            <span class="tb-tag">UNIT B</span>
+            <span class="tb-sub">Computer Controlled Bass Line</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="hw-btn accent-btn" data-action="random303" data-unit="B">RANDOMIZE PATTERN</button>
+            <button class="hw-btn" data-action="clear303" data-unit="B">CLEAR</button>
+          </div>
+        </div>
+
+        <div class="tb-body">
+          <!-- SYNTHESIS KNOBS -->
+          <div class="tb-synth-panel">
+            <div class="tb-knobs-row">
+              <div class="knob-container" data-unit="B" data-param="tune" data-min="-12" data-max="12" data-val="0" data-step="0.1">
+                <div class="knob-label">TUNING</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">0.0</div>
+              </div>
+              <div class="knob-container" data-unit="B" data-param="cutoff" data-min="60" data-max="4500" data-val="920" data-step="10">
+                <div class="knob-label">CUTOFF</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">920Hz</div>
+              </div>
+              <div class="knob-container" data-unit="B" data-param="resonance" data-min="0.5" data-max="18" data-val="9.5" data-step="0.1">
+                <div class="knob-label">RESONANCE</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">9.5</div>
+              </div>
+              <div class="knob-container" data-unit="B" data-param="envMod" data-min="0" data-max="5000" data-val="1950" data-step="20">
+                <div class="knob-label">ENV MOD</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">1950</div>
+              </div>
+              <div class="knob-container" data-unit="B" data-param="decay" data-min="0.06" data-max="1.2" data-val="0.22" data-step="0.01">
+                <div class="knob-label">DECAY</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">220ms</div>
+              </div>
+              <div class="knob-container" data-unit="B" data-param="accent" data-min="0" data-max="100" data-val="70" data-step="1">
+                <div class="knob-label">ACCENT</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">70%</div>
+              </div>
+              <div class="knob-container" data-unit="B" data-param="volume" data-min="0" data-max="100" data-val="50" data-step="1">
+                <div class="knob-label">VOLUME</div>
+                <div class="knob-outer"><div class="knob-cap"><div class="knob-indicator"></div></div></div>
+                <div class="knob-val-tip">50%</div>
+              </div>
+            </div>
+
+            <div class="tb-utility-row">
+              <div class="wave-switch-wrap">
+                <span>WAVEFORM:</span>
+                <button class="wave-btn" data-unit="B" data-wave="sawtooth">╱│ SAW</button>
+                <button class="wave-btn active" data-unit="B" data-wave="square">⊓⊔ SQR</button>
+              </div>
+              <button class="mute-btn" id="mute303B">MUTE 303-B</button>
+            </div>
+          </div>
+
+          <!-- 16-STEP SEQUENCER -->
+          <div class="tb-seq-panel">
+            <div class="seq-grid-303" id="seqGrid303B"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. TR-808 RHYTHM COMPOSER
+           ================================================================= -->
+      <section class="rack-unit unit-808" id="unit808">
+        <div class="tr-header">
+          <div class="tr-title-wrap">
+            <span class="tr-model">TR-808</span>
+            <span class="tr-sub">Computer Controlled Rhythm Composer</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="hw-btn accent-btn" id="random808Btn">RANDOMIZE DRUM GROOVE</button>
+            <button class="hw-btn" id="clear808Btn">CLEAR DRUMS</button>
+          </div>
+        </div>
+
+        <div class="drum-rows" id="drumRowsContainer"></div>
+
+        <!-- 808 STEP LED CHASER -->
+        <div class="chaser-row-808">
+          <div style="font-size:10px; font-weight:800; color:#888; letter-spacing:1px;">STEP RUNNER LED</div>
+          <div class="chaser-grid-808" id="chaser808"></div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="rack-footer">
+        <span><strong>BEDIENUNG:</strong> Regler ziehen (Maus &amp; Touch) | Doppelklick = Reset | Klick auf TEMPO-LCD = BPM direkt tippen (10–300 BPM)</span>
+        <span>Author: <a href="mailto:mr.robotic@googlemail.com" class="author-link">mr.robotic@googlemail.com</a> • 16 User-Pattern Slots • Native Web Audio API</span>
+      </footer>
+    </div>
+
+    <!-- RIGHT RACK EAR -->
+    <div class="rack-ear">
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+      <div class="rack-screw"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+DirectorySlash Off
+DirectoryIndex index.html
+Options -MultiViews
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /mr338/
+
+  # Falls im Discord URL-Mapping "superwaves.de/mr338/index.html" eingetragen ist:
+  RewriteRule ^index\.html/?$ index.html [L,QSA]
+  RewriteRule ^index\.html/(.+)$ $1 [L,QSA]
+
+  # Falls Discord "/mr338" ohne Schrägstrich am Ende aufruft (verhindert 301 Redirect):
+  RewriteRule ^$ index.html [L,QSA]
+</IfModule>
